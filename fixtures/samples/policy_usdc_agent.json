@@ -1,0 +1,21 @@
+{
+  "policy_name": "solana-agent-usdc-micropayments-v1",
+  "allowed_program_ids": [
+    "11111111111111111111111111111111",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "ComputeBudget111111111111111111111111111111"
+  ],
+  "allowed_mint_addresses": [
+    "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"
+  ],
+  "max_usdc_per_tx": 25.0,
+  "max_usdc_daily": 100.0,
+  "max_sol_lamports_per_tx": 50000000,
+  "deny_set_authority": true,
+  "deny_approve": true,
+  "deny_permanent_delegate": true,
+  "deny_close_account": true
+}

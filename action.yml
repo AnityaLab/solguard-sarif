@@ -1,0 +1,61 @@
+name: "SolGuard-SARIF Security Gate"
+description: "Zero-dependency Solana/Anchor/Token-2022 SARIF 2.1.0 static security scanner and deterministic baseline CI gate."
+author: "AnityaLab"
+branding:
+  icon: "shield"
+  color: "green"
+
+inputs:
+  target:
+    description: "Path to Solana/Anchor repository or directory to scan."
+    required: false
+    default: "."
+  baseline:
+    description: "Optional baseline SARIF 2.1.0 JSON path for regression-only PR gating."
+    required: false
+    default: ""
+  fail-on-new:
+    description: "Minimum severity of new findings that fails CI (error | warning | note | none)."
+    required: false
+    default: "error"
+  max-warnings:
+    description: "Optional maximum count of new warnings allowed."
+    required: false
+    default: ""
+  sarif-output:
+    description: "Path where the generated SARIF 2.1.0 report will be saved."
+    required: false
+    default: "solguard-results.sarif"
+  rules:
+    description: "Optional comma-separated subset of rules (e.g., SOL-001,SOL-013)."
+    required: false
+    default: ""
+
+outputs:
+  sarif-path:
+    description: "Generated SARIF 2.1.0 report path."
+    value: ${{ inputs.sarif-output }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run SolGuard-SARIF scan
+      shell: bash
+      run: |
+        ARGS=(scan "${{ inputs.target }}" --format sarif --output "${{ inputs.sarif-output }}")
+        if [ -n "${{ inputs.rules }}" ]; then
+          ARGS+=(--rules "${{ inputs.rules }}")
+        fi
+        PYTHONPATH="${{ github.action_path }}" python3 -m solguard_sarif "${ARGS[@]}"
+
+    - name: Run SolGuard-SARIF baseline policy gate
+      shell: bash
+      run: |
+        GATE_ARGS=(gate "${{ inputs.sarif-output }}" --fail-on-new "${{ inputs.fail-on-new }}" --strict --format markdown --github-annotations)
+        if [ -n "${{ inputs.baseline }}" ]; then
+          GATE_ARGS+=(--baseline "${{ inputs.baseline }}")
+        fi
+        if [ -n "${{ inputs.max-warnings }}" ]; then
+          GATE_ARGS+=(--max-warnings "${{ inputs.max-warnings }}")
+        fi
+        PYTHONPATH="${{ github.action_path }}" python3 -m solguard_sarif "${GATE_ARGS[@]}"

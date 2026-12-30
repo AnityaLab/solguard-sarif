@@ -1,0 +1,11 @@
+{
+  "version": "legacy",
+  "feePayer": "AgentWallet11111111111111111111111111111111",
+  "instructions": [
+    {
+      "program_id": "MaliciousDrainerProg11111111111111111111111",
+      "type": "DrainVault",
+      "amount_usdc": 1.0
+    }
+  ]
+}

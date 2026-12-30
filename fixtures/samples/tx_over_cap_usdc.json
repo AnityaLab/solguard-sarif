@@ -1,0 +1,15 @@
+{
+  "version": "0",
+  "feePayer": "AgentWallet11111111111111111111111111111111",
+  "instructions": [
+    {
+      "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "type": "TransferChecked",
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "amount": 150000000,
+      "decimals": 6,
+      "source": "AgentUsdcAta1111111111111111111111111111111",
+      "destination": "AttackerUsdcAta1111111111111111111111111111"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "version": "0",
+  "feePayer": "AgentWallet11111111111111111111111111111111",
+  "instructions": [
+    {
+      "program_id": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "type": "TransferChecked",
+      "mint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+      "amount": 5000000,
+      "decimals": 6,
+      "mint_extensions": ["PermanentDelegate"]
+    }
+  ]
+}

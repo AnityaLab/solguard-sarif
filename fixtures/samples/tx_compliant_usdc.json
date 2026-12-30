@@ -1,0 +1,20 @@
+{
+  "version": "0",
+  "feePayer": "AgentWallet11111111111111111111111111111111",
+  "instructions": [
+    {
+      "program_id": "ComputeBudget111111111111111111111111111111",
+      "type": "SetComputeUnitLimit",
+      "units": 200000
+    },
+    {
+      "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "type": "TransferChecked",
+      "mint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+      "amount": 12500000,
+      "decimals": 6,
+      "source": "AgentUsdcAta1111111111111111111111111111111",
+      "destination": "MerchantUsdcAta1111111111111111111111111111"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "database": {
+    "advisory-count": 725
+  },
+  "vulnerabilities": {
+    "found": true,
+    "count": 2,
+    "list": [
+      {
+        "advisory": {
+          "id": "RUSTSEC-2024-0344",
+          "package": "curve25519-dalek",
+          "title": "Timing variability in curve25519-dalek scalar multiplication",
+          "description": "Older curve25519-dalek releases can exhibit timing side channels on certain targets.",
+          "url": "https://rustsec.org/advisories/RUSTSEC-2024-0344.html",
+          "cvss": "7.5"
+        },
+        "package": {
+          "name": "curve25519-dalek",
+          "version": "3.2.1"
+        },
+        "versions": {
+          "patched": [">=4.1.3"]
+        }
+      },
+      {
+        "advisory": {
+          "id": "RUSTSEC-2023-0071",
+          "package": "rsa",
+          "title": "Marvin Attack: potential key recovery through timing sidechannels",
+          "description": "Timing sidechannel in RSA PKCS#1 v1.5 decryption.",
+          "url": "https://rustsec.org/advisories/RUSTSEC-2023-0071.html",
+          "cvss": "5.9"
+        },
+        "package": {
+          "name": "rsa",
+          "version": "0.9.6"
+        },
+        "versions": {
+          "patched": []
+        }
+      }
+    ]
+  },
+  "warnings": {
+    "unmaintained": [
+      {
+        "advisory": {
+          "id": "RUSTSEC-2021-0145",
+          "title": "atty is unmaintained"
+        },
+        "package": {
+          "name": "atty",
+          "version": "0.2.14"
+        }
+      }
+    ]
+  }
+}

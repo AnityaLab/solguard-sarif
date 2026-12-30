@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "solguard-sarif"
+version = "0.1.0"
+description = "Zero-dependency Solana/Anchor SARIF 2.1.0 static security scanner, baseline CI gate, and offline AI-agent transaction firewall."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+authors = [
+  { name = "Zhiyang Guo", email = "guoxiaoxiaoyu@gmail.com" }
+]
+keywords = ["solana", "anchor", "token-2022", "sarif", "security", "ci-gate", "ai-agent-firewall"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AnityaLab/solguard-sarif"
+Repository = "https://github.com/AnityaLab/solguard-sarif"
+Issues = "https://github.com/AnityaLab/solguard-sarif/issues"
+
+[project.scripts]
+solguard-sarif = "solguard_sarif.cli:main"
+solguard-scan = "solguard_sarif.cli:main_scan"
+solguard-gate = "solguard_sarif.cli:main_gate"
+solguard-agent-firewall = "solguard_sarif.cli:main_firewall"
+
+[tool.setuptools.packages.find]
+include = ["solguard_sarif*"]

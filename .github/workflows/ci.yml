@@ -1,0 +1,44 @@
+name: SolGuard-SARIF CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ["3.9", "3.11", "3.12"]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run zero-dependency unit and 36-fixture benchmark suite
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Verify CLI scan -> SARIF 2.1.0 -> baseline gate pipeline
+        run: |
+          python3 -m solguard_sarif scan fixtures/vulnerable --format sarif -o vuln.sarif
+          python3 -m solguard_sarif gate vuln.sarif --baseline vuln.sarif --strict --format markdown
+          python3 -m solguard_sarif scan fixtures/patched --format sarif -o patched.sarif
+          python3 -m solguard_sarif gate patched.sarif --fail-on-new note --strict --format markdown
+
+      - name: Verify offline AI-agent transaction firewall policy matrix
+        run: |
+          python3 -m solguard_sarif firewall check-tx \
+            --policy fixtures/samples/policy_usdc_agent.json \
+            --tx fixtures/samples/tx_compliant_usdc.json \
+            --daily-spent 20.0
+          ! python3 -m solguard_sarif firewall check-tx \
+            --policy fixtures/samples/policy_usdc_agent.json \
+            --tx fixtures/samples/tx_set_authority_attack.json

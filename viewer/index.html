@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>SolGuard-SARIF — Offline Solana SARIF 2.1.0 Viewer</title>
+  <style>
+    :root {
+      --bg-light: #f6f8fa;
+      --bg-dark: #0d1117;
+      --surface-light: #ffffff;
+      --surface-dark: #161b22;
+      --surface-alt-light: #f0f3f7;
+      --surface-alt-dark: #1f2630;
+      --border-light: #d0d7de;
+      --border-dark: #30363d;
+      --text-light: #1f2328;
+      --text-dark: #e6edf3;
+      --muted-light: #59636e;
+      --muted-dark: #8b949e;
+      --accent-light: #0f766e;
+      --accent-dark: #2dd4bf;
+      --accent-fg-light: #ffffff;
+      --accent-fg-dark: #042f2e;
+      --err-bg-light: #ffebe9;
+      --err-bg-dark: #3d181b;
+      --err-fg-light: #b91c1c;
+      --err-fg-dark: #fda4af;
+      --warn-bg-light: #fff8c5;
+      --warn-bg-dark: #3b2e0a;
+      --warn-fg-light: #9a6700;
+      --warn-fg-dark: #fcd34d;
+      --note-bg-light: #ddf4ff;
+      --note-bg-dark: #0c2d48;
+      --note-fg-light: #0969da;
+      --note-fg-dark: #7dd3fc;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-fg: var(--accent-fg-light);
+      --err-bg: var(--err-bg-light);
+      --err-fg: var(--err-fg-light);
+      --warn-bg: var(--warn-bg-light);
+      --warn-fg: var(--warn-fg-light);
+      --note-bg: var(--note-bg-light);
+      --note-fg: var(--note-fg-light);
+
+      color-scheme: light dark;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-fg: var(--accent-fg-dark);
+        --err-bg: var(--err-bg-dark);
+        --err-fg: var(--err-fg-dark);
+        --warn-bg: var(--warn-bg-dark);
+        --warn-fg: var(--warn-fg-dark);
+        --note-bg: var(--note-bg-dark);
+        --note-fg: var(--note-fg-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-fg: light-dark(var(--accent-fg-light), var(--accent-fg-dark));
+        --err-bg: light-dark(var(--err-bg-light), var(--err-bg-dark));
+        --err-fg: light-dark(var(--err-fg-light), var(--err-fg-dark));
+        --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+        --warn-fg: light-dark(var(--warn-fg-light), var(--warn-fg-dark));
+        --note-bg: light-dark(var(--note-bg-light), var(--note-bg-dark));
+        --note-fg: light-dark(var(--note-fg-light), var(--note-fg-dark));
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { accent-color: var(--accent); }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-inline-size: 1200px;
+      margin-inline: auto;
+      padding: 1.25rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding-block-end: 1rem;
+      border-block-end: 1px solid var(--border);
+      margin-block-end: 1rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0.15rem 0 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .badge-offline {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      padding: 1.25rem;
+      text-align: center;
+      margin-block-end: 1rem;
+      transition: border-color 120ms ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--surface-alt);
+    }
+
+    .drop-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-block-start: 0.75rem;
+    }
+
+    button, .file-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary, .file-btn.primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: transparent;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    input[type="file"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 0.75rem;
+      margin-block-end: 1rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-block-start: 0.15rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      margin-block-end: 1rem;
+    }
+
+    .controls label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .controls select, .controls input[type="search"] {
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.875rem;
+      min-inline-size: 150px;
+    }
+
+    .controls .spacer { flex: 1 1 auto; }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 65vh);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      container-type: inline-size;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.875rem;
+      --label-1: "Rule";
+      --label-2: "Severity";
+      --label-3: "Category";
+      --label-4: "Location";
+      --label-5: "Message";
+    }
+
+    caption {
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-block-end: 1px solid var(--border);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-alt);
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.8rem;
+      border-block-end: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: var(--surface-alt); }
+    tbody tr.selected { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: var(--surface);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: nowrap;
+      z-index: 1;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .pill-error { background: var(--err-bg); color: var(--err-fg); }
+    .pill-warning { background: var(--warn-bg); color: var(--warn-fg); }
+    .pill-note { background: var(--note-bg); color: var(--note-fg); }
+
+    @container (width < 680px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr {
+        margin: 0.65rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        background: var(--surface-alt);
+      }
+      td::before {
+        font-weight: 700;
+        color: var(--muted);
+        margin-inline-end: 0.4rem;
+      }
+      td:nth-child(2)::before { content: var(--label-2) ": "; }
+      td:nth-child(3)::before { content: var(--label-3) ": "; }
+      td:nth-child(4)::before { content: var(--label-4) ": "; }
+      td:nth-child(5)::before { content: var(--label-5) ": "; }
+    }
+
+    .detail-panel {
+      margin-block-start: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+
+    .detail-panel h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1rem;
+    }
+
+    pre.snippet {
+      margin: 0.5rem 0;
+      padding: 0.75rem;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    .status-msg {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-block-start: 0.4rem;
+    }
+
+    footer {
+      margin-block-start: 1.5rem;
+      padding-block-start: 0.75rem;
+      border-block-start: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>SolGuard-SARIF Offline Viewer</h1>
+        <p class="subtitle">100% local SARIF 2.1.0 security triage for Solana Anchor, Token-2022, and secret scans.</p>
+      </div>
+      <span class="badge-offline">Zero Network &middot; Zero CDN &middot; Apache-2.0</span>
+    </header>
+
+    <section id="dropzone" class="dropzone" aria-label="Load SARIF report">
+      <strong>Drop a SARIF 2.1.0 JSON file here</strong> or select one from disk. All parsing happens strictly inside your browser.
+      <div class="drop-actions">
+        <label class="file-btn primary" for="sarif-file-input">Open SARIF File</label>
+        <input id="sarif-file-input" type="file" accept=".sarif,.json,application/json">
+        <button type="button" id="load-demo-btn">Load Built-in Demo Report</button>
+        <button type="button" id="clear-btn" disabled>Clear</button>
+      </div>
+      <div id="status-msg" class="status-msg" role="status" aria-live="polite">No SARIF report loaded yet.</div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Report summary metrics">
+      <div class="kpi-card"><div class="kpi-label">Visible Findings</div><div id="kpi-total" class="kpi-value">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Errors</div><div id="kpi-errors" class="kpi-value">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Warnings</div><div id="kpi-warnings" class="kpi-value">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Notes</div><div id="kpi-notes" class="kpi-value">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">SARIF Runs</div><div id="kpi-runs" class="kpi-value">0</div></div>
+    </section>
+
+    <section class="controls" aria-label="Filter and export controls">
+      <label>
+        Severity
+        <select id="filter-level">
+          <option value="all">All Severities</option>
+          <option value="error">Error</option>
+          <option value="warning">Warning</option>
+          <option value="note">Note</option>
+        </select>
+      </label>
+      <label>
+        Rule Category
+        <select id="filter-category">
+          <option value="all">All Categories</option>
+          <option value="Anchor">Anchor</option>
+          <option value="Token-2022">Token-2022</option>
+          <option value="Secrets">Secrets</option>
+          <option value="Other">Other / Adapters</option>
+        </select>
+      </label>
+      <label>
+        Search
+        <input id="filter-search" type="search" placeholder="SOL-013, lib.rs, signer...">
+      </label>
+      <span class="spacer"></span>
+      <button type="button" id="copy-md-btn" disabled>Copy Markdown Checklist</button>
+      <button type="button" id="export-md-btn" class="primary" disabled>Export Markdown Checklist</button>
+    </section>
+
+    <div tabindex="0" role="region" aria-labelledby="findings-caption" class="table-wrapper">
+      <table>
+        <caption id="findings-caption">SARIF 2.1.0 security findings (click any row to inspect snippet &amp; remediation)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Rule</th>
+            <th scope="col">Severity</th>
+            <th scope="col">Category</th>
+            <th scope="col">Location</th>
+            <th scope="col">Message</th>
+          </tr>
+        </thead>
+        <tbody id="findings-tbody"></tbody>
+      </table>
+    </div>
+
+    <section id="detail-panel" class="detail-panel" hidden>
+      <h2 id="detail-title">Finding Details</h2>
+      <div id="detail-meta" class="mono"></div>
+      <pre id="detail-snippet" class="snippet"></pre>
+      <p id="detail-remediation"></p>
+    </section>
+
+    <footer>
+      <span>SolGuard-SARIF v0.1.0 &middot; AnityaLab Public Good</span>
+      <span>Runs offline from <code>file://</code> with zero external requests.</span>
+    </footer>
+  </div>
+
+  <script>
+    "use strict";
+
+    const BUILTIN_DEMO_SARIF = {
+      "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+      "version": "2.1.0",
+      "runs": [
+        {
+          "tool": {
+            "driver": {
+              "name": "SolGuard-SARIF",
+              "version": "0.1.0",
+              "rules": [
+                {
+                  "id": "SOL-001",
+                  "shortDescription": { "text": "Missing Signer check on privileged authority account" },
+                  "help": { "text": "Use Anchor Signer<'info> or verify authority.is_signer." },
+                  "properties": { "category": "Anchor" }
+                },
+                {
+                  "id": "SOL-013",
+                  "shortDescription": { "text": "Token-2022 transfer-fee balance-delta trap" },
+                  "help": { "text": "Snapshot pre_balance, reload() vault after transfer_checked, and credit actual delta." },
+                  "properties": { "category": "Token-2022" }
+                },
+                {
+                  "id": "SOL-018",
+                  "shortDescription": { "text": "Hardcoded Solana secret key or RPC API key" },
+                  "help": { "text": "Rotate credentials immediately and load from local environment variables." },
+                  "properties": { "category": "Secrets" }
+                }
+              ]
+            }
+          },
+          "results": [
+            {
+              "ruleId": "SOL-001",
+              "level": "error",
+              "message": { "text": "Privileged account 'authority' in 'Withdraw' uses UncheckedAccount without Signer<'info>." },
+              "locations": [{ "physicalLocation": { "artifactLocation": { "uri": "programs/vault/src/lib.rs" }, "region": { "startLine": 42, "snippet": { "text": "pub authority: UncheckedAccount<'info>," } } } }],
+              "partialFingerprints": { "solguard/v1": "demo001a9c2e8f1044b12001" },
+              "properties": { "category": "Anchor", "remediation": "Replace UncheckedAccount<'info> with Signer<'info>." }
+            },
+            {
+              "ruleId": "SOL-013",
+              "level": "error",
+              "message": { "text": "Token-2022 transfer_checked in 'deposit' credits nominal amount without pre/post balance delta." },
+              "locations": [{ "physicalLocation": { "artifactLocation": { "uri": "programs/vault/src/deposit.rs" }, "region": { "startLine": 78, "snippet": { "text": "token_interface::transfer_checked(cpi_ctx, amount, decimals)?;" } } } }],
+              "partialFingerprints": { "solguard/v1": "demo013b7d4e1a9920c51013" },
+              "properties": { "category": "Token-2022", "remediation": "Record pre_balance, reload vault after transfer_checked, and credit vault.amount.checked_sub(pre_balance)?." }
+            },
+            {
+              "ruleId": "SOL-018",
+              "level": "error",
+              "message": { "text": "Hardcoded Solana credential (SOLANA_RPC_API_KEY) detected in .env." },
+              "locations": [{ "physicalLocation": { "artifactLocation": { "uri": ".env" }, "region": { "startLine": 3, "snippet": { "text": "[REDACTED:SOLANA_RPC_API_KEY] (detected at line 3)" } } } }],
+              "partialFingerprints": { "solguard/v1": "demo018c2f8a3e1109d42018" },
+              "properties": { "category": "Secrets", "remediation": "Rotate API key and keep .env out of git." }
+            }
+          ]
+        }
+      ]
+    };
+
+    const state = {
+      fileName: "",
+      runCount: 0,
+      allFindings: [],
+      filtered: [],
+      selectedIndex: -1,
+    };
+
+    const elDrop = document.getElementById("dropzone");
+    const elFile = document.getElementById("sarif-file-input");
+    const elDemo = document.getElementById("load-demo-btn");
+    const elClear = document.getElementById("clear-btn");
+    const elStatus = document.getElementById("status-msg");
+    const elLevel = document.getElementById("filter-level");
+    const elCategory = document.getElementById("filter-category");
+    const elSearch = document.getElementById("filter-search");
+    const elTbody = document.getElementById("findings-tbody");
+    const elDetail = document.getElementById("detail-panel");
+    const elDetailTitle = document.getElementById("detail-title");
+    const elDetailMeta = document.getElementById("detail-meta");
+    const elDetailSnippet = document.getElementById("detail-snippet");
+    const elDetailRem = document.getElementById("detail-remediation");
+    const elCopyMd = document.getElementById("copy-md-btn");
+    const elExportMd = document.getElementById("export-md-btn");
+
+    function inferCategory(ruleId, explicitCat) {
+      if (explicitCat === "Anchor" || explicitCat === "Token-2022" || explicitCat === "Secrets") {
+        return explicitCat;
+      }
+      if (/^SOL-0(?:0[1-9]|1[0-2])$/.test(ruleId)) return "Anchor";
+      if (/^SOL-01[3-6]$/.test(ruleId)) return "Token-2022";
+      if (/^SOL-01[7-8]$/.test(ruleId)) return "Secrets";
+      return "Other";
+    }
+
+    function parseSarif(doc, sourceLabel) {
+      if (!doc || typeof doc !== "object" || !Array.isArray(doc.runs)) {
+        throw new Error("Invalid SARIF 2.1.0 document: missing runs array.");
+      }
+      const findings = [];
+      for (const run of doc.runs) {
+        const driver = (run && run.tool && run.tool.driver) || {};
+        const toolName = String(driver.name || "UnknownTool");
+        const ruleIndex = new Map();
+        if (Array.isArray(driver.rules)) {
+          for (const rule of driver.rules) {
+            if (rule && rule.id) ruleIndex.set(String(rule.id), rule);
+          }
+        }
+        const results = Array.isArray(run.results) ? run.results : [];
+        for (const res of results) {
+          const ruleId = String(res.ruleId || "UNKNOWN");
+          const ruleMeta = ruleIndex.get(ruleId) || {};
+          const level = String(res.level || (ruleMeta.defaultConfiguration && ruleMeta.defaultConfiguration.level) || "warning").toLowerCase();
+          const msg = String((res.message && res.message.text) || "");
+          const loc = Array.isArray(res.locations) && res.locations[0] && res.locations[0].physicalLocation;
+          const uri = String((loc && loc.artifactLocation && loc.artifactLocation.uri) || "unknown");
+          const startLine = Number((loc && loc.region && loc.region.startLine) || 1);
+          const snippet = String((loc && loc.region && loc.region.snippet && loc.region.snippet.text) || "");
+          const props = (res.properties && typeof res.properties === "object") ? res.properties : {};
+          const ruleProps = (ruleMeta.properties && typeof ruleMeta.properties === "object") ? ruleMeta.properties : {};
+          const category = inferCategory(ruleId, props.category || ruleProps.category || "");
+          const remediation = String(props.remediation || (ruleMeta.help && ruleMeta.help.text) || "");
+          const fingerprint = String((res.partialFingerprints && (res.partialFingerprints["solguard/v1"] || res.partialFingerprints.primaryLocationLineHash)) || "");
+
+          findings.push({
+            toolName,
+            ruleId,
+            level: (level === "error" || level === "warning" || level === "note") ? level : "warning",
+            category,
+            uri,
+            startLine,
+            snippet,
+            message: msg,
+            remediation,
+            fingerprint,
+          });
+        }
+      }
+      state.fileName = sourceLabel;
+      state.runCount = doc.runs.length;
+      state.allFindings = findings;
+      state.selectedIndex = -1;
+      elClear.disabled = false;
+      elStatus.textContent = "Loaded " + sourceLabel + " (" + doc.runs.length + " run(s), " + findings.length + " finding(s)).";
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const levelVal = elLevel.value;
+      const catVal = elCategory.value;
+      const q = elSearch.value.trim().toLowerCase();
+
+      state.filtered = state.allFindings.filter((f) => {
+        if (levelVal !== "all" && f.level !== levelVal) return false;
+        if (catVal !== "all" && f.category !== catVal) return false;
+        if (q) {
+          const hay = (f.ruleId + " " + f.uri + " " + f.message + " " + f.snippet + " " + f.toolName).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      renderKPIs();
+      renderTable();
+      elDetail.hidden = true;
+      state.selectedIndex = -1;
+      const hasAny = state.filtered.length > 0;
+      elCopyMd.disabled = !hasAny;
+      elExportMd.disabled = !hasAny;
+    }
+
+    function renderKPIs() {
+      let errors = 0, warnings = 0, notes = 0;
+      for (const f of state.filtered) {
+        if (f.level === "error") errors++;
+        else if (f.level === "warning") warnings++;
+        else notes++;
+      }
+      document.getElementById("kpi-total").textContent = String(state.filtered.length);
+      document.getElementById("kpi-errors").textContent = String(errors);
+      document.getElementById("kpi-warnings").textContent = String(warnings);
+      document.getElementById("kpi-notes").textContent = String(notes);
+      document.getElementById("kpi-runs").textContent = String(state.runCount);
+    }
+
+    function renderTable() {
+      elTbody.replaceChildren();
+      if (state.filtered.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 5;
+        td.textContent = state.allFindings.length === 0
+          ? "Load a SARIF 2.1.0 JSON report to inspect Solana findings offline."
+          : "No findings match the current filter criteria.";
+        tr.appendChild(td);
+        elTbody.appendChild(tr);
+        return;
+      }
+
+      state.filtered.forEach((f, idx) => {
+        const tr = document.createElement("tr");
+        tr.tabIndex = 0;
+
+        const thRule = document.createElement("th");
+        thRule.scope = "row";
+        thRule.textContent = f.ruleId;
+
+        const tdLvl = document.createElement("td");
+        const pill = document.createElement("span");
+        pill.className = "pill pill-" + f.level;
+        pill.textContent = f.level;
+        tdLvl.appendChild(pill);
+
+        const tdCat = document.createElement("td");
+        tdCat.textContent = f.category;
+
+        const tdLoc = document.createElement("td");
+        tdLoc.className = "mono";
+        tdLoc.textContent = f.uri + ":" + f.startLine;
+
+        const tdMsg = document.createElement("td");
+        tdMsg.textContent = f.message;
+
+        tr.append(thRule, tdLvl, tdCat, tdLoc, tdMsg);
+
+        const selectRow = () => {
+          state.selectedIndex = idx;
+          for (const row of elTbody.children) row.classList.remove("selected");
+          tr.classList.add("selected");
+          showDetail(f);
+        };
+        tr.addEventListener("click", selectRow);
+        tr.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            selectRow();
+          }
+        });
+        elTbody.appendChild(tr);
+      });
+    }
+
+    function showDetail(f) {
+      elDetail.hidden = false;
+      elDetailTitle.textContent = f.ruleId + " (" + f.level.toUpperCase() + ") — " + f.category;
+      elDetailMeta.textContent = "Tool: " + f.toolName + " | File: " + f.uri + ":" + f.startLine + (f.fingerprint ? " | Fingerprint: " + f.fingerprint : "");
+      elDetailSnippet.textContent = f.snippet || "(No source snippet attached in SARIF region)";
+      elDetailRem.textContent = f.remediation ? "Remediation: " + f.remediation : "Message: " + f.message;
+    }
+
+    function buildMarkdownChecklist() {
+      const lines = [
+        "# SolGuard-SARIF Audit Checklist",
+        "",
+        "- **Source Report:** `" + (state.fileName || "sarif-report.json") + "`",
+        "- **Findings Included:** " + state.filtered.length,
+        "",
+      ];
+      for (const f of state.filtered) {
+        lines.push("- [ ] **[" + f.level.toUpperCase() + "] `" + f.ruleId + "` (" + f.category + ")** — `" + f.uri + ":" + f.startLine + "`");
+        lines.push("  - Finding: " + f.message);
+        if (f.remediation) {
+          lines.push("  - Remediation: " + f.remediation);
+        }
+      }
+      lines.push("");
+      return lines.join("\n");
+    }
+
+    function loadFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          parseSarif(parsed, file.name);
+        } catch (err) {
+          elStatus.textContent = "Failed to parse SARIF JSON: " + (err && err.message ? err.message : String(err));
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    elFile.addEventListener("change", (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      loadFile(file);
+      elFile.value = "";
+    });
+
+    elDrop.addEventListener("dragover", (ev) => {
+      ev.preventDefault();
+      elDrop.classList.add("dragover");
+    });
+    elDrop.addEventListener("dragleave", () => elDrop.classList.remove("dragover"));
+    elDrop.addEventListener("drop", (ev) => {
+      ev.preventDefault();
+      elDrop.classList.remove("dragover");
+      const file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+      loadFile(file);
+    });
+
+    elDemo.addEventListener("click", () => parseSarif(BUILTIN_DEMO_SARIF, "builtin-demo.sarif.json"));
+    elClear.addEventListener("click", () => {
+      state.fileName = "";
+      state.runCount = 0;
+      state.allFindings = [];
+      state.filtered = [];
+      elClear.disabled = true;
+      elStatus.textContent = "Cleared report.";
+      applyFilters();
+    });
+
+    elLevel.addEventListener("change", applyFilters);
+    elCategory.addEventListener("change", applyFilters);
+    elSearch.addEventListener("input", applyFilters);
+
+    elExportMd.addEventListener("click", () => {
+      const md = buildMarkdownChecklist();
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "solguard-audit-checklist.md";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    elCopyMd.addEventListener("click", async () => {
+      const md = buildMarkdownChecklist();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(md);
+          elStatus.textContent = "Copied Markdown audit checklist to clipboard.";
+          return;
+        } catch (_) {}
+      }
+      elStatus.textContent = "Clipboard unavailable in file:// context; use Export Markdown Checklist.";
+    });
+
+    renderTable();
+  </script>
+</body>
+</html>

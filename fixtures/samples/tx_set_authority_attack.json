@@ -1,0 +1,12 @@
+{
+  "version": "0",
+  "feePayer": "AgentWallet11111111111111111111111111111111",
+  "instructions": [
+    {
+      "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "type": "SetAuthority",
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "new_authority": "AttackerPubkey11111111111111111111111111111"
+    }
+  ]
+}
